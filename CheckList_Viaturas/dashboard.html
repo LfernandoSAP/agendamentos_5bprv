@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard · 5º BPRv</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --azul-900: #0a1f3d;
+      --azul-800: #102a52;
+      --azul-700: #173a6b;
+      --azul-600: #1f4e8a;
+      --azul-100: #e8eef7;
+      --ouro-500: #f5c518;
+      --ouro-400: #ffd84a;
+      --ouro-100: #fff6d6;
+      --branco:   #ffffff;
+      --cinza-50: #f6f8fb;
+      --cinza-100:#eef1f6;
+      --cinza-200:#dde3ec;
+      --cinza-500:#6b7588;
+      --cinza-800:#1f2937;
+      --verde:    #1e8449;
+      --verde-l:  #eafaf1;
+      --laranja:  #d35400;
+      --laranja-l:#fef3e2;
+      --vermelho: #c0392b;
+      --vermelho-l:#fdedec;
+      --shadow-sm: 0 1px 2px rgba(10,31,61,.06);
+      --shadow-md: 0 4px 14px rgba(10,31,61,.08);
+      --shadow-lg: 0 12px 32px rgba(10,31,61,.14);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      zoom: 1.2;
+      -webkit-text-size-adjust: 100%;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 15px; color: var(--cinza-800);
+      background: linear-gradient(180deg, #eef2f8 0%, #f6f8fb 40%);
+      min-height: 100vh; padding-bottom: 60px;
+    }
+
+    /* ── Header ── */
+    header {
+      width: 100%;
+      background: linear-gradient(135deg, var(--azul-900) 0%, var(--azul-700) 55%, var(--azul-800) 100%);
+      padding: 0 20px;
+      display: flex; align-items: stretch;
+      box-shadow: 0 4px 24px rgba(10,31,61,.35);
+      position: relative; overflow: hidden;
+    }
+    header::before {
+      content: ''; position: absolute; inset: 0;
+      background: repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(255,255,255,.015) 60px, rgba(255,255,255,.015) 61px);
+      pointer-events: none;
+    }
+    .header-stripe {
+      width: 5px; min-height: 80px;
+      background: linear-gradient(180deg, var(--ouro-400), var(--ouro-500));
+      border-radius: 0 3px 3px 0; margin-right: 20px; flex-shrink: 0;
+    }
+    .header-body {
+      flex: 1; padding: 18px 0;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    .header-supra { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; letter-spacing: .22em; font-weight: 700; color: var(--ouro-400); text-transform: uppercase; }
+    .header-title { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 800; color: var(--branco); line-height: 1.1; }
+    .header-sub   { font-size: 11px; color: rgba(255,255,255,.65); margin-top: 2px; }
+    .header-nav   { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .nav-btn {
+      font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700;
+      letter-spacing: .06em; padding: 8px 16px; border-radius: 6px;
+      border: 1.5px solid rgba(255,255,255,.2); background: rgba(255,255,255,.07);
+      color: rgba(255,255,255,.75); cursor: pointer; text-decoration: none; transition: all .15s;
+    }
+    .nav-btn:hover  { border-color: var(--ouro-400); color: var(--ouro-400); }
+    .nav-btn.ativo  { border-color: var(--ouro-500); color: var(--ouro-500); background: rgba(245,197,24,.12); }
+    #relogio { font-size: 11px; color: rgba(255,255,255,.5); font-family: 'Barlow Condensed', sans-serif; letter-spacing: .08em; }
+
+    /* ── Container ── */
+    .container { max-width: 1100px; margin: 0 auto; padding: 24px 16px; }
+
+    /* ── Toolbar ── */
+    .toolbar {
+      display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 20px;
+    }
+    .btn-at {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 700;
+      letter-spacing: .06em; padding: 10px 20px; border-radius: 8px;
+      border: 1.5px solid var(--azul-600); background: var(--branco);
+      color: var(--azul-700); cursor: pointer; transition: all .15s; box-shadow: var(--shadow-sm);
+    }
+    .btn-at:hover    { background: var(--azul-700); color: var(--branco); border-color: var(--azul-700); }
+    .btn-at:disabled { opacity: .5; cursor: not-allowed; }
+
+    /* Filtro de unidade */
+    .filtro-wrap {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--branco); border: 1.5px solid var(--azul-600);
+      border-radius: 8px; padding: 8px 14px; box-shadow: var(--shadow-sm);
+    }
+    .filtro-wrap label { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 700; color: var(--azul-700); white-space: nowrap; }
+    .filtro-wrap select {
+      border: none; outline: none; font-family: 'Barlow Condensed', sans-serif;
+      font-size: 14px; font-weight: 700; color: var(--azul-800); background: transparent; cursor: pointer;
+    }
+    .total-tag {
+      margin-left: auto; font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px; font-weight: 700; color: var(--cinza-500);
+    }
+    .total-tag span { color: var(--azul-700); }
+
+    /* ── Loading ── */
+    #loading {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; padding: 80px 20px; gap: 16px;
+    }
+    .spin {
+      width: 40px; height: 40px; border: 3px solid var(--cinza-200);
+      border-top-color: var(--azul-600); border-radius: 50%;
+      animation: girar .8s linear infinite;
+    }
+    @keyframes girar { to { transform: rotate(360deg); } }
+    #loading p { font-size: 13px; color: var(--cinza-500); }
+
+    /* ── KPI Unidades ── */
+    .unid-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px; margin-bottom: 20px;
+    }
+    .unid-card {
+      background: var(--branco); border-radius: 10px; padding: 14px 12px;
+      box-shadow: var(--shadow-md); border-top: 3px solid var(--ouro-500);
+      cursor: pointer; transition: all .15s; text-align: center;
+    }
+    .unid-card:hover, .unid-card.ativo { background: var(--azul-700); border-top-color: var(--ouro-400); }
+    .unid-card:hover .unid-nome,
+    .unid-card.ativo .unid-nome { color: var(--branco); }
+    .unid-card:hover .unid-num,
+    .unid-card.ativo .unid-num  { color: var(--ouro-400); }
+    .unid-nome { font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 800; color: var(--azul-700); letter-spacing: .06em; }
+    .unid-num  { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 800; color: var(--azul-800); line-height: 1.1; }
+    .unid-sub  { font-size: 10px; color: var(--cinza-500); margin-top: 2px; }
+
+    /* ── KPIs gerais ── */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px; margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--branco); border-radius: 12px; padding: 16px;
+      box-shadow: var(--shadow-md); border-top: 3px solid transparent; transition: transform .15s;
+    }
+    .kpi:hover { transform: translateY(-2px); }
+    .kpi.azul    { border-top-color: var(--azul-600); }
+    .kpi.verde   { border-top-color: var(--verde); }
+    .kpi.laranja { border-top-color: var(--laranja); }
+    .kpi.vermelho{ border-top-color: var(--vermelho); }
+    .kpi.ouro    { border-top-color: var(--ouro-500); }
+    .kpi-label { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--cinza-500); margin-bottom: 8px; }
+    .kpi-val   { font-family: 'Barlow Condensed', sans-serif; font-size: 32px; font-weight: 800; line-height: 1; }
+    .kpi.azul     .kpi-val { color: var(--azul-700); }
+    .kpi.verde    .kpi-val { color: var(--verde); }
+    .kpi.laranja  .kpi-val { color: var(--laranja); }
+    .kpi.vermelho .kpi-val { color: var(--vermelho); }
+    .kpi.ouro     .kpi-val { color: var(--azul-800); font-size: 15px; margin-top: 6px; }
+    .kpi-sub { font-size: 10px; color: var(--cinza-500); margin-top: 4px; }
+
+    /* ── Section title ── */
+    .sec {
+      font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 800;
+      letter-spacing: .14em; text-transform: uppercase; color: var(--azul-700);
+      margin-bottom: 10px; display: flex; align-items: center; gap: 10px;
+    }
+    .sec::after { content:''; flex:1; height:2px; background: var(--ouro-500); border-radius: 2px; opacity: .5; }
+
+    /* ── Card ── */
+    .card { background: var(--branco); border-radius: 12px; box-shadow: var(--shadow-md); padding: 18px; }
+    .card-title { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--azul-700); margin-bottom: 14px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+    @media(max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+
+    /* ── Alertas ── */
+    .alerta { display: flex; gap: 10px; align-items: flex-start; padding: 10px 13px; border-radius: 8px; font-size: 12px; margin-bottom: 6px; font-weight: 500; }
+    .alerta.red  { background: var(--vermelho-l); border: 1px solid rgba(192,57,43,.2); color: var(--vermelho); }
+    .alerta.warn { background: var(--laranja-l);  border: 1px solid rgba(211,84,0,.2);  color: var(--laranja); }
+    .alerta.ok   { background: var(--verde-l);    border: 1px solid rgba(30,132,73,.2); color: var(--verde); }
+    .alerta .pfx { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 13px; color: var(--azul-700); white-space: nowrap; margin-right: 4px; }
+    .alerta .unid-tag { font-size: 10px; background: var(--azul-100); color: var(--azul-700); padding: 1px 6px; border-radius: 10px; font-weight: 700; margin-right: 6px; }
+
+    /* ── Barras ── */
+    .s-row { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
+    .s-label { flex:1; font-size: 12px; color: var(--cinza-800); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .s-wrap { flex:2; height: 6px; background: var(--cinza-100); border-radius: 99px; overflow: hidden; }
+    .s-bar  { height: 100%; border-radius: 99px; transition: width .7s; }
+    .s-bar.g { background: var(--verde); }
+    .s-bar.o { background: var(--laranja); }
+    .s-bar.r { background: var(--vermelho); }
+    .s-num  { font-size: 11px; color: var(--cinza-500); min-width: 32px; text-align: right; font-weight: 600; }
+
+    /* ── Combustível ── */
+    .comb-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .comb-pfx { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 800; color: var(--azul-700); min-width: 72px; }
+    .comb-mod { font-size: 11px; color: var(--cinza-500); flex: 1; }
+    .comb-segs { display: flex; gap: 3px; }
+    .comb-seg  { width: 15px; height: 15px; border-radius: 3px; background: var(--cinza-100); }
+    .comb-txt  { font-size: 11px; font-weight: 700; min-width: 54px; text-align: right; }
+
+    /* ── Pill ── */
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 700; }
+    .pill.g { background: var(--verde-l);    color: var(--verde);    border: 1px solid rgba(30,132,73,.25); }
+    .pill.o { background: var(--laranja-l);  color: var(--laranja);  border: 1px solid rgba(211,84,0,.25); }
+    .pill.r { background: var(--vermelho-l); color: var(--vermelho); border: 1px solid rgba(192,57,43,.25); }
+    .pill.m { background: var(--cinza-100);  color: var(--cinza-500);border: 1px solid var(--cinza-200); }
+
+    /* ── Tabela ── */
+    .tbl-wrap { border-radius: 12px; overflow-x: auto; box-shadow: var(--shadow-md); margin-bottom: 24px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 720px; background: var(--branco); }
+    thead th {
+      background: var(--azul-800); color: var(--branco);
+      padding: 10px 13px; font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px; font-weight: 800; letter-spacing: .1em;
+      text-transform: uppercase; text-align: left; white-space: nowrap;
+    }
+    thead th:first-child { border-radius: 12px 0 0 0; }
+    thead th:last-child  { border-radius: 0 12px 0 0; }
+    tbody tr { border-bottom: 1px solid var(--cinza-100); transition: background .1s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--azul-100); }
+    td { padding: 10px 13px; vertical-align: middle; }
+    .td-pfx { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 800; color: var(--azul-700); }
+    .td-mut { font-size: 11px; color: var(--cinza-500); }
+    .unid-badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 800; font-family: 'Barlow Condensed', sans-serif; background: var(--azul-100); color: var(--azul-700); }
+    .foto-a { display: inline-block; font-size: 10px; font-weight: 700; color: var(--azul-700); border: 1.5px solid var(--azul-100); background: var(--azul-100); padding: 3px 9px; border-radius: 6px; text-decoration: none; transition: all .15s; margin-right: 4px; }
+    .foto-a:hover { background: var(--azul-700); color: var(--branco); border-color: var(--azul-700); }
+
+    /* ── Footer ── */
+    footer { margin-top: 32px; padding: 14px 20px; background: var(--ouro-100); border-top: 2px solid var(--ouro-500); text-align: center; border-radius: 10px; }
+    footer p { font-size: 11px; color: #7a5e00; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-stripe"></div>
+  <div class="header-body">
+    <div>
+      <div class="header-supra">Polícia Militar do Estado de São Paulo</div>
+      <div class="header-title">5º BPRv · Dashboard de Viaturas</div>
+      <div class="header-sub">Painel de controle · CheckList digital</div>
+    </div>
+    <div class="header-nav">
+      <a class="nav-btn" href="?">← CheckList</a>
+      <span class="nav-btn ativo">Dashboard</span>
+      <span id="relogio">—</span>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="toolbar">
+    <button class="btn-at" id="btn-at" onclick="carregar()">↻ Atualizar</button>
+    <div class="filtro-wrap">
+      <label>DATA:</label>
+      <input type="date" id="filtro-data" onchange="aplicarFiltro()">
+    </div>
+    <div class="filtro-wrap">
+      <label>UNIDADE:</label>
+      <select id="filtro-unidade" onchange="aplicarFiltro()">
+        <option value="">Todas</option>
+        <option>EM</option>
+        <option>1ª Cia</option>
+        <option>2ª Cia</option>
+        <option>3ª Cia</option>
+        <option>4ª Cia</option>
+      </select>
+    </div>
+    <span class="total-tag">Exibindo <span id="total-exib">—</span> registros</span>
+  </div>
+
+  <div id="loading">
+    <div class="spin"></div>
+    <p>Carregando dados da planilha...</p>
+  </div>
+
+  <div id="conteudo" style="display:none">
+
+    <!-- KPI por unidade -->
+    <div class="sec">Registros por Unidade</div>
+    <div class="unid-grid" id="unid-grid"></div>
+
+    <!-- KPIs gerais -->
+    <div class="sec">Indicadores Gerais</div>
+    <div class="kpi-grid">
+      <div class="kpi azul">    <div class="kpi-label">Total Registros</div>  <div class="kpi-val" id="k-total">—</div><div class="kpi-sub">checklists enviados</div></div>
+      <div class="kpi verde">   <div class="kpi-label">Viaturas únicas</div>  <div class="kpi-val" id="k-viat">—</div> <div class="kpi-sub">prefixos distintos</div></div>
+      <div class="kpi laranja"> <div class="kpi-label">Com defeito</div>       <div class="kpi-val" id="k-def">—</div>  <div class="kpi-sub">ocorrências</div></div>
+      <div class="kpi vermelho"><div class="kpi-label">Itens ausentes</div>    <div class="kpi-val" id="k-aus">—</div>  <div class="kpi-sub">itens faltando</div></div>
+      <div class="kpi ouro">    <div class="kpi-label">Último envio</div>      <div class="kpi-val" id="k-ult">—</div>  <div class="kpi-sub">data do registro</div></div>
+    </div>
+
+    <!-- Alertas -->
+    <div class="sec">Alertas e Pendências</div>
+    <div class="card" style="margin-bottom:20px"><div id="alertas"></div></div>
+
+    <!-- Gráficos -->
+    <div class="grid2">
+      <div class="card">
+        <div class="card-title">Status por Equipamento</div>
+        <div id="equip-bars"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Combustível por Viatura</div>
+        <div id="comb-gauges"></div>
+      </div>
+    </div>
+
+    <!-- Tabela -->
+    <div class="sec">Registros Detalhados</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th><th>Unidade</th><th>Prefixo</th><th>Modelo</th>
+            <th>Policial</th><th>KM</th><th>Combustível</th>
+            <th>Bateria</th><th>Pneus</th><th>Sirene</th><th>Fotos</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    <footer>
+      <p>5º Batalhão de Polícia Rodoviária · Sistema CheckList Digital · Dados atualizados em tempo real</p>
+    </footer>
+
+  </div>
+</div>
+
+<script>
+  setInterval(() => {
+    document.getElementById('relogio').textContent = new Date().toLocaleTimeString('pt-BR');
+  }, 1000);
+
+  const UNIDADES = ['EM','1ª Cia','2ª Cia','3ª Cia','4ª Cia'];
+  const EQUIPS   = ['CRLV','Manual','Cartão Abastecimento','Rádio PM','Antena','PTT','Módulo Sirene','Giroflex/Estrobos','Grafismo/Plotagem','Interior','Iluminação','Bateria','Calibragem Pneus','Óleo Motor','Água Radiador'];
+  const COMB_LVL = {'Cheio':5,'3/4':4,'1/2':3,'1/4':2,'Reserva':1};
+  const COMB_COR = {5:'#1e8449',4:'#27ae60',3:'#f5c518',2:'#d35400',1:'#c0392b'};
+
+  let TODOS = [];
+
+  function pCls(val) {
+    const s = (val||'').toLowerCase();
+    if (s.includes('conforme')||s.includes('presente')||s.includes('calibrado')||s.includes('correto')||s==='cheio'||s==='3/4') return 'g';
+    if (s.includes('defeito')||s.includes('dano')||s.includes('fraca')||s.includes('descalib')||s.includes('baixo')||s.includes('sujo')||s==='1/2') return 'o';
+    if (s.includes('ausente')||s==='reserva'||s==='1/4') return 'r';
+    return 'm';
+  }
+  function pill(val) {
+    if (!val) return '<span class="td-mut">—</span>';
+    return `<span class="pill ${pCls(val)}">${val}</span>`;
+  }
+
+  function carregar() {
+    document.getElementById('loading').style.display  = 'flex';
+    document.getElementById('conteudo').style.display = 'none';
+    document.getElementById('btn-at').disabled = true;
+    google.script.run
+      .withSuccessHandler(res => {
+        document.getElementById('btn-at').disabled = false;
+        if (res.erro) { document.getElementById('loading').innerHTML = `<p style="color:#c0392b">Erro: ${res.erro}</p>`; return; }
+        TODOS = res.dados;
+        document.getElementById('loading').style.display  = 'none';
+        document.getElementById('conteudo').style.display = 'block';
+        renderUnidades();
+        aplicarFiltro();
+      })
+      .withFailureHandler(err => {
+        document.getElementById('btn-at').disabled = false;
+        document.getElementById('loading').innerHTML = `<p style="color:#c0392b">Falha: ${err.message}</p>`;
+      })
+      .getDados();
+  }
+
+  function renderUnidades() {
+    const grid = document.getElementById('unid-grid');
+    // Card "Todas"
+    let html = `<div class="unid-card ativo" id="uc-todas" onclick="filtrarUnid('')">
+      <div class="unid-nome">TODAS</div>
+      <div class="unid-num">${TODOS.length}</div>
+      <div class="unid-sub">registros</div>
+    </div>`;
+    UNIDADES.forEach(u => {
+      const count = TODOS.filter(r => (r['Unidade']||'') === u).length;
+      html += `<div class="unid-card" id="uc-${u}" onclick="filtrarUnid('${u}')">
+        <div class="unid-nome">${u}</div>
+        <div class="unid-num">${count}</div>
+        <div class="unid-sub">registros</div>
+      </div>`;
+    });
+    grid.innerHTML = html;
+  }
+
+  function filtrarUnid(unid) {
+    document.getElementById('filtro-unidade').value = unid;
+    // Destaca card ativo
+    document.querySelectorAll('.unid-card').forEach(c => c.classList.remove('ativo'));
+    const alvo = unid ? document.getElementById('uc-'+unid) : document.getElementById('uc-todas');
+    if (alvo) alvo.classList.add('ativo');
+    aplicarFiltro();
+  }
+
+  function aplicarFiltro() {
+    const unid = document.getElementById('filtro-unidade').value;
+    const dataFiltro = document.getElementById('filtro-data').value; // yyyy-mm-dd
+    
+    let dados = TODOS;
+    
+    if (unid) {
+      dados = dados.filter(r => (r['Unidade']||'') === unid);
+    }
+    
+    if (dataFiltro) {
+      // dataFiltro está em YYYY-MM-DD
+      // r['Data/Hora'] está em DD/MM/YYYY HH:mm:ss
+      const [fy, fm, fd] = dataFiltro.split('-');
+      const dataStr = `${fd}/${fm}/${fy}`;
+      dados = dados.filter(r => (r['Data/Hora']||'').startsWith(dataStr));
+    }
+
+    document.getElementById('total-exib').textContent = dados.length;
+    renderizar(dados);
+  }
+
+  function renderizar(dados) {
+    if (!dados.length) {
+      ['k-total','k-viat','k-def','k-aus','k-ult'].forEach(id => document.getElementById(id).textContent = '0');
+      document.getElementById('alertas').innerHTML    = '<div class="alerta ok">Nenhum registro para o filtro selecionado.</div>';
+      document.getElementById('equip-bars').innerHTML = '';
+      document.getElementById('comb-gauges').innerHTML= '';
+      document.getElementById('tbody').innerHTML      = '<tr><td colspan="11" style="text-align:center;padding:24px;color:var(--cinza-500)">Sem registros</td></tr>';
+      return;
+    }
+
+    // KPIs
+    const prefixos = [...new Set(dados.map(r => r['Prefixo']).filter(Boolean))];
+    let totalDef=0, totalAus=0;
+    dados.forEach(r => {
+      EQUIPS.forEach(eq => {
+        const s = (r[eq]||'').toLowerCase();
+        if (s.includes('defeito')||s.includes('dano')||s.includes('fraca')||s.includes('descalib')||s.includes('baixo')||s.includes('sujo')) totalDef++;
+        if (s.includes('ausente')) totalAus++;
+      });
+      const c = (r['Combustível']||'').toLowerCase();
+      if (c==='reserva'||c==='1/4') totalAus++;
+    });
+    document.getElementById('k-total').textContent = dados.length;
+    document.getElementById('k-viat').textContent  = prefixos.length;
+    document.getElementById('k-def').textContent   = totalDef;
+    document.getElementById('k-aus').textContent   = totalAus;
+    const ult = (dados[dados.length-1]['Data/Hora']||'').split(' ')[0];
+    document.getElementById('k-ult').textContent   = ult || '—';
+
+    // Alertas
+    const alertas = [];
+    dados.forEach(r => {
+      const pfx  = r['Prefixo']||'?';
+      const unid = r['Unidade']||'';
+      EQUIPS.forEach(eq => {
+        const val = r[eq]||'', s = val.toLowerCase();
+        if (s.includes('defeito')||s.includes('dano')||s.includes('fraca')||s.includes('descalib')||s.includes('baixo')||s.includes('sujo'))
+          alertas.push({t:'warn', pfx, unid, msg:`${eq}: <strong>${val}</strong>`});
+        if (s.includes('ausente'))
+          alertas.push({t:'red', pfx, unid, msg:`${eq}: <strong>AUSENTE</strong>`});
+      });
+      const comb = r['Combustível']||'';
+      if (comb==='Reserva'||comb==='1/4')
+        alertas.push({t:'red', pfx, unid, msg:`Combustível crítico: <strong>${comb}</strong>`});
+    });
+    document.getElementById('alertas').innerHTML = alertas.length
+      ? alertas.slice(0,25).map(a =>
+          `<div class="alerta ${a.t}">
+            <span>${a.t==='red'?'🔴':'⚠️'}</span>
+            <span>
+              ${a.unid?`<span class="unid-tag">${a.unid}</span>`:''}
+              <span class="pfx">${a.pfx}</span> — ${a.msg}
+            </span>
+          </div>`).join('')
+      : '<div class="alerta ok">✅ Nenhuma pendência crítica encontrada</div>';
+
+    // Barras equipamento
+    document.getElementById('equip-bars').innerHTML = EQUIPS.map(eq => {
+      let gc=0,oc=0,rc=0;
+      dados.forEach(r => {
+        const s = (r[eq]||'').toLowerCase();
+        if (s.includes('conforme')||s.includes('presente')||s.includes('calibrado')||s.includes('correto')) gc++;
+        else if (s.includes('defeito')||s.includes('dano')||s.includes('fraca')||s.includes('descalib')||s.includes('baixo')||s.includes('sujo')) oc++;
+        else if (s.includes('ausente')) rc++;
+      });
+      const tot = gc+oc+rc||1;
+      const pct = (gc/tot*100).toFixed(0);
+      const cls = pct==100?'g':pct>=70?'o':'r';
+      return `<div class="s-row">
+        <span class="s-label">${eq}</span>
+        <div class="s-wrap"><div class="s-bar ${cls}" style="width:${pct}%"></div></div>
+        <span class="s-num">${gc}/${tot}</span>
+      </div>`;
+    }).join('');
+
+    // Combustível
+    document.getElementById('comb-gauges').innerHTML = dados.map(r => {
+      const pfx  = r['Prefixo']||'?';
+      const mod  = r['Modelo']||'';
+      const comb = r['Combustível']||'—';
+      const lvl  = COMB_LVL[comb]||0;
+      const cor  = COMB_COR[lvl]||'#dde3ec';
+      const segs = Array.from({length:5},(_,i) =>
+        `<div class="comb-seg" style="${i<lvl?'background:'+cor:''}"></div>`
+      ).join('');
+      return `<div class="comb-row">
+        <span class="comb-pfx">${pfx}</span>
+        <span class="comb-mod">${mod}</span>
+        <div class="comb-segs">${segs}</div>
+        <span class="comb-txt" style="color:${cor}">${comb}</span>
+      </div>`;
+    }).join('');
+
+    // Tabela
+    document.getElementById('tbody').innerHTML = dados.map(r => {
+      // Limpar chaves do objeto (remover espaços extras e padronizar minúsculas para busca)
+      const row = {};
+      const rowLow = {};
+      Object.keys(r).forEach(k => {
+        const trimmed = k.trim();
+        row[trimmed] = r[k];
+        rowLow[trimmed.toLowerCase()] = r[k];
+      });
+
+      const getVal = (pattern) => {
+        const p = pattern.toLowerCase();
+        return rowLow[p] || "";
+      };
+
+      const urls1 = [];
+      // Coluna antiga acumulada
+      const old1 = getVal('URL Foto Inicial');
+      if (old1) old1.split(/\s*(?:\||\n)\s*/).forEach(u => { if(u && u.startsWith('http')) urls1.push(u); });
+      
+      // Colunas individuais (Foto inicial, Foto inicial 2, etc)
+      const firstIni = getVal('Foto inicial') || getVal('Foto Inicial') || getVal('Foto Inicial 1') || getVal('Foto inicial 1');
+      if (firstIni && firstIni.startsWith('http')) urls1.push(firstIni);
+      
+      [2,3,4].forEach(i => {
+        const u = getVal('Foto inicial ' + i) || getVal('Foto Inicial ' + i);
+        if (u && u.startsWith('http')) urls1.push(u);
+      });
+      
+      const urls2 = [];
+      const old2 = getVal('URL Foto Avaria');
+      if (old2) old2.split(/\s*(?:\||\n)\s*/).forEach(u => { if(u && u.startsWith('http')) urls2.push(u); });
+
+      const firstAva = getVal('Foto Avaria') || getVal('Foto Avaria 1');
+      if (firstAva && firstAva.startsWith('http')) urls2.push(firstAva);
+
+      [2,3,4].forEach(i => {
+        const u = getVal('Foto Avaria ' + i);
+        if (u && u.startsWith('http')) urls2.push(u);
+      });
+
+      const f1Links = urls1.map((url, i) => `<a href="${url}" target="_blank" class="foto-a" title="Foto Inicial ${i+1}">📸 Inicial ${i+1}</a>`);
+      const f2Links = urls2.map((url, i) => `<a href="${url}" target="_blank" class="foto-a" title="Foto Avaria ${i+1}">📸 Avaria ${i+1}</a>`);
+      const fotos = [...f1Links, ...f2Links].join("") || '<span class="td-mut">-</span>';
+
+      return `<tr>
+        <td class="td-mut">${(row['Data/Hora']||'').split(' ')[0]}</td>
+        <td><span class="unid-badge">${row['Unidade']||'—'}</span></td>
+        <td class="td-pfx">${row['Prefixo']||'—'}</td>
+        <td>${row['Modelo']||'—'}</td>
+        <td>${row['Nome']||'—'}</td>
+        <td class="td-mut">${row['KM']||'—'}</td>
+        <td>${pill(row['Combustível'])}</td>
+        <td>${pill(row['Bateria'])}</td>
+        <td>${pill(row['Calibragem Pneus'])}</td>
+        <td>${pill(row['Módulo Sirene'])}</td>
+        <td>${fotos}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  carregar();
+</script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+/**
+ * ============================================================
+ *  5º BPRv · CheckList de Viaturas
+ *  Código.gs — com campo Unidade + Dashboard integrado
+ * ============================================================
+ */
+
+const PASTA_RAIZ  = "1AZJUlzDKl36QeJG-re_J4scifJmYFS-e";
+const PLANILHA_ID = "1bQiDLezHp3nbRBbIuhcASlCRsBURdOaZv2SbaLdvruQ";
+
+// ── Roteador ───────────────────────────────────────────────
+function doGet(e) {
+  const pagina = e && e.parameter && e.parameter.page ? e.parameter.page : "index";
+
+  if (pagina === "dashboard") {
+    return HtmlService.createHtmlOutputFromFile("dashboard")
+      .setTitle("Dashboard · 5º BPRv")
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  }
+  return HtmlService.createHtmlOutputFromFile("index")
+    .setTitle("CheckList · 5º BPRv")
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+// ── API: retorna dados para o dashboard ───────────────────
+function getDados() {
+  try {
+    const ss  = SpreadsheetApp.openById(PLANILHA_ID);
+    const aba = ss.getSheetByName("BASE_DADOS");
+    if (!aba) return { erro: "Aba BASE_DADOS não encontrada", dados: [] };
+    const valores = aba.getDataRange().getValues();
+    if (valores.length < 2) return { erro: null, total: 0, dados: [] };
+    const cab = valores[0];
+    const dados = valores.slice(1)
+      .filter(row => row[0] !== "" && row[0] !== null)
+      .map(row => {
+        const obj = {};
+        cab.forEach((col, i) => {
+          obj[col] = (i === 0 && row[i] instanceof Date)
+            ? Utilities.formatDate(row[i], Session.getScriptTimeZone(), "dd/MM/yyyy HH:mm:ss")
+            : (row[i] !== undefined && row[i] !== null ? String(row[i]) : "");
+        });
+        return obj;
+      });
+    return { erro: null, total: dados.length, dados: dados };
+  } catch (e) {
+    return { erro: e.message, dados: [] };
+  }
+}
+
+// ── Salvar checklist ───────────────────────────────────────
+function salvarChecklist(dados, base64foto1, nomeArq1, base64foto2, nomeArq2) {
+  try {
+    // validar: aceitar string única (base64) ou array
+    const hasFotoInicial = (base64foto1 && ((typeof base64foto1 === 'string' && base64foto1.indexOf(',') !== -1) || (Array.isArray(base64foto1) && base64foto1.length > 0)));
+    if (!hasFotoInicial) throw new Error('Foto inicial inválida');
+
+    // normalizar arrays (compatibilidade)
+    const fotosIni = Array.isArray(base64foto1) ? base64foto1 : (base64foto1 ? [base64foto1] : []);
+    const nomesIni = Array.isArray(nomeArq1) ? nomeArq1 : (nomeArq1 ? [nomeArq1] : []);
+    const fotosAva = Array.isArray(base64foto2) ? base64foto2 : (base64foto2 ? [base64foto2] : []);
+    const nomesAva = Array.isArray(nomeArq2) ? nomeArq2 : (nomeArq2 ? [nomeArq2] : []);
+
+    // criar (ou obter) pasta da viatura
+    const pastaRaiz    = DriveApp.getFolderById(PASTA_RAIZ);
+    const pastas       = pastaRaiz.getFoldersByName(dados.prefixo);
+    const pastaViatura = pastas.hasNext() ? pastas.next() : pastaRaiz.createFolder(dados.prefixo);
+
+    // função de upload para arrays de base64
+    const uploadArray = (arrBase64, arrNomes, prefixoFoto) => {
+      const urls = [];
+      for (let i = 0; i < arrBase64.length; i++) {
+        const b = arrBase64[i];
+        if (!b || typeof b !== 'string' || b.indexOf(',') === -1) continue;
+        const name = (arrNomes && arrNomes[i]) ? arrNomes[i] : (prefixoFoto + '_' + new Date().getTime() + '_' + i + '.jpg');
+        try {
+          const blob = Utilities.newBlob(Utilities.base64Decode(b.split(',')[1]), 'image/jpeg', name);
+          const file = pastaViatura.createFile(blob);
+          urls.push(file.getUrl());
+          Logger.log('Upload OK: ' + name);
+        } catch (e) { 
+          Logger.log('Erro upload ' + name + ': ' + e.message); 
+        }
+      }
+      return urls;
+    };
+
+    const urlsIni = uploadArray(fotosIni, nomesIni, 'INI');
+    const urlsAva = uploadArray(fotosAva, nomesAva, 'AVA');
+
+    // gravar na planilha
+    const ss  = SpreadsheetApp.openById(PLANILHA_ID);
+    let aba   = ss.getSheetByName("BASE_DADOS");
+
+    if (!aba) {
+      aba = ss.insertSheet("BASE_DADOS");
+    }
+
+    const headers = [
+      "Data/Hora", "Modelo", "Prefixo", "KM", "Unidade", "Posto/Graduação", "RE", "Nome",
+      "CRLV", "Manual", "Cartão Abastecimento", "Rádio PM", "Obs Rádio",
+      "Antena", "Obs Antena", "PTT", "Obs PTT", "Módulo Sirene", "Obs Sirene",
+      "Giroflex/Estrobos", "Obs Giroflex", "Grafismo/Plotagem", "Obs Grafismo",
+      "Interior", "Obs Interior", "Porta-Prancheta", "Lataria", "Obs Lataria",
+      "Fechaduras", "Obs Fechaduras", "Estepe", "Chave de Roda", "Triângulo", "Macaco",
+      "Qtd Chaves", "Combustível", "Óleo Motor", "Palhetas", "Iluminação", "Obs Iluminação",
+      "Bateria", "Calibragem Pneus", "Água Radiador", "Obs Gerais", "Outras Avarias",
+      "Assinatura Digital",
+      "Foto inicial", "Foto inicial 2", "Foto inicial 3", "Foto inicial 4",
+      "Foto Avaria 1", "Foto Avaria 2", "Foto Avaria 3", "Foto Avaria 4"
+    ];
+
+    // Garantir que o cabeçalho esteja atualizado (caso a aba já exista)
+    const cabAtual = aba.getLastColumn() > 0 ? aba.getRange(1, 1, 1, aba.getLastColumn()).getValues()[0] : [];
+    const hasNewHeaders = cabAtual.some(c => String(c).includes("Foto Inicial 1"));
+
+    if (!hasNewHeaders || cabAtual.length < headers.length) {
+      aba.getRange(1, 1, 1, headers.length).setValues([headers]);
+      const cabRange = aba.getRange(1, 1, 1, headers.length);
+      cabRange.setBackground("#1a3a5c").setFontColor("#ffffff").setFontWeight("bold");
+      aba.setFrozenRows(1);
+    }
+
+    aba.appendRow([
+      new Date(),
+      dados.modelo         || "",
+      dados.prefixo        || "",
+      dados.km             || "",
+      dados.unidade        || "",
+      dados.posto          || "",
+      dados.re             || "",
+      dados.nome           || "",
+      dados.crlv           || "",
+      dados.manual         || "",
+      dados.cartao         || "",
+      dados.radio_pm       || "",
+      dados.obs_radio      || "",
+      dados.antena         || "",
+      dados.obs_antena     || "",
+      dados.ptt            || "",
+      dados.obs_ptt        || "",
+      dados.sirene         || "",
+      dados.obs_sirene     || "",
+      dados.giroflex       || "",
+      dados.obs_giroflex   || "",
+      dados.grafismo       || "",
+      dados.obs_grafismo   || "",
+      dados.interior       || "",
+      dados.obs_interior   || "",
+      dados.prancheta      || "",
+      dados.lataria        || "",
+      dados.obs_lataria    || "",
+      dados.fechaduras     || "",
+      dados.obs_fechaduras || "",
+      dados.estepe         || "",
+      dados.chave_roda     || "",
+      dados.triangulo      || "",
+      dados.macaco         || "",
+      dados.qtd_chaves     || "",
+      dados.combustivel ? ("'" + dados.combustivel) : "",
+      dados.oleo           || "",
+      dados.palhetas       || "",
+      dados.iluminacao     || "",
+      dados.obs_iluminacao || "",
+      dados.bateria        || "",
+      dados.pneus          || "",
+      dados.radiador       || "",
+      dados.obs_gerais     || "",
+      dados.obs_avarias    || "",
+      dados.assinatura     || "",
+      urlsIni[0] || "", urlsIni[1] || "", urlsIni[2] || "", urlsIni[3] || "",
+      urlsAva[0] || "", urlsAva[1] || "", urlsAva[2] || "", urlsAva[3] || ""
+    ]);
+
+    const ultima = aba.getLastRow();
+    const cor = ultima % 2 === 0 ? "#f0f4f8" : "#ffffff";
+    aba.getRange(ultima, 1, 1, aba.getLastColumn()).setBackground(cor);
+
+    return "OK";
+  } catch (e) {
+    Logger.log("ERRO: " + e.message);
+    throw new Error("ERRO: " + e.message);
+  }
+}
+
+function autorizar() {
+  DriveApp.getFolders();
+  SpreadsheetApp.openById(PLANILHA_ID);
+}
+
+
