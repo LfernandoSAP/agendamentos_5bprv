@@ -1,0 +1,11 @@
+**/**
+!appsscript.json
+!*.gs
+!*.html
+builder.js
+extract_logos.ps1
+*.txt
+readme.md
+.git/**
+node_modules/**
+CheckList_Viaturas/**
